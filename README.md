@@ -25,10 +25,10 @@ The agent reviews shots and makes editorial decisions. The Python helpers handle
 
 Use Codex, Python 3.10 or later, FFmpeg with `ffprobe`, and a Drift build that supports `--headless --mcp-stdio`. The project adapter was tested with Drift 0.9.4. It expects `/Applications/Drift.app` and accepts `DRIFT_BIN` pointing to another compatible executable.
 
-For a fresh install, run these commands in a directory where you keep code. The GitHub CLI must have access to this private repository.
+For a fresh install, run these commands in a directory where you keep code.
 
 ```sh
-gh repo clone rohanpandula/day-film
+git clone https://github.com/rohanpandula/day-film.git
 cd day-film
 python3 -m venv .venv
 .venv/bin/python -m pip install --no-user -r requirements.txt
