@@ -31,7 +31,7 @@ For a fresh install, run these commands in a directory where you keep code. The 
 gh repo clone rohanpandula/day-film
 cd day-film
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install --no-user -r requirements.txt
 dest="${CODEX_HOME:-$HOME/.codex}/skills/day-film"
 mkdir -p "$(dirname "$dest")"
 if [ -e "$dest" ] || [ -L "$dest" ]; then
