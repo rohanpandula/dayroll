@@ -35,7 +35,7 @@ On the score stem, shape the arrangement first. Keep a gentle pulse under speech
 
 ```json
 {
-  "gain_db": [[0, 0], [4.2, 0], [4.6, -9], [7.2, -9], [8.1, 0]]
+  "gain_db": [[0, 0], [4.2, 0], [4.6, -1.5], [7.2, -1.5], [8.1, 0]]
 }
 ```
 
@@ -43,7 +43,7 @@ On the score stem, shape the arrangement first. Keep a gentle pulse under speech
 python3 "$SK/scripts/sound.py" "$MUSIC" work/duck.json work/music-shaped.wav
 ```
 
-Level points use time and signed gain in dB. The helper holds the first and last values outside the keys. Return to the desired music level explicitly. If an input is silent, level changes cannot restore it. Extend the arrangement and render again. Keep the closing phrase audible during the last action, then let the chord decay with the picture. Check the last few seconds separately for premature silence or a clipped note.
+Start with a small reduction under speech and adjust by ear. Compare the music stem with the voices over short intervals, especially in mono. If the piano vanishes, restore a note or lift the phrase before lowering the voice. Check the export with the picture. Level points use time and signed gain in dB. The helper holds the first and last values outside the keys. Return to the desired music level explicitly. If an input is silent, level changes cannot restore it. Extend the arrangement and render again. Keep the closing phrase audible during the last action, then let the chord decay with the picture. Check the last few seconds separately for premature silence or a clipped note.
 
 ## Finish an audio revision
 

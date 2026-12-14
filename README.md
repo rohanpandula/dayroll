@@ -10,6 +10,8 @@ Dayroll is a Codex skill for editing a day, a weekend or a few selected clips in
 
 The agent checks capture times, copies selected card originals to local storage, verifies the copies and reviews the footage. It looks for an opening, a change and a payoff. A small collection can end early. A longer day often fits in 60–75 seconds.
 
+Dayroll uses [OpenAI Video Understanding](skills/dayroll/references/production.md#review-picture-and-sound-together) when available and authorized. It reviews the footage before choosing takes and checks the finished export for awkward cuts, unfinished reactions and music that disappears under voices. The connector can upload the supplied file. For private footage, request video review explicitly or keep the review local using FFmpeg.
+
 The **Production Toolbox** gives the agent choices. A person walking across open space can erase an ivory title as they pass. A laugh can arrive just before the cut to the person laughing. A strong continuous take can carry the whole middle of the film. The agent chooses what fits and keeps the simple cut when it works better.
 
 | When the footage offers… | Try… |
