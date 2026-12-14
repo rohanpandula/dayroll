@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dayroll"
+  short_description: "Edit a day or date range into a cinematic short in Drift"
+  default_prompt: "Use $dayroll to turn my clips into a short, warm family film with piano and upright bass. Choose from the Production Toolbox where the footage and story support it, including a tracked title wipe when the opening allows."

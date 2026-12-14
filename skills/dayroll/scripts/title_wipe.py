@@ -1,4 +1,4 @@
-"""Render the Day Film ivory title as a transparent QuickTime layer from tracked contours."""
+"""Render the Dayroll ivory title as a transparent QuickTime layer from tracked contours."""
 
 import argparse
 import json

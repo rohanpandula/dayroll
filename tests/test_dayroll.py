@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 sys.path.insert(
-    0, str(Path(__file__).resolve().parents[1] / "skills" / "day-film" / "scripts")
+    0, str(Path(__file__).resolve().parents[1] / "skills" / "dayroll" / "scripts")
 )
 import footage
 import sound

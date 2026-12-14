@@ -62,7 +62,7 @@ def session():
             dict(
                 protocolVersion="2025-03-26",
                 capabilities={},
-                clientInfo=dict(name="DayFilm", version="1"),
+                clientInfo=dict(name="Dayroll", version="1"),
             ),
         )
         rpc("notifications/initialized", {}, False)

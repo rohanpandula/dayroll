@@ -1,9 +1,9 @@
 ---
-name: day-film
-description: Edit a folder, camera card, selected clips, or a capture date or time range into a warm cinematic short in Drift. Use for day films, family or trip recaps, or a Sunshine in December style edit with natural moments, piano and upright bass, and a dated title wiped away by a passing subject when the shot allows. Also use when revising one of these films.
+name: dayroll
+description: Edit a folder, camera card, selected clips, or a capture date or time range into a warm cinematic short in Drift. Use for Dayroll edits, family or trip recaps, or a Sunshine in December style edit with natural moments, piano and upright bass, and a dated title wiped away by a passing subject when the shot allows. Also use when revising one of these films.
 ---
 
-# Day Film
+# Dayroll
 
 Make one finished film unless the user requests variants. Aim for the feel of *Sunshine in December*. The pleasure comes from watching a gesture develop and seeing someone react. Keep the images warm, the rhythm playful and the performances unforced. Treat the following choices as defaults the user can change.
 

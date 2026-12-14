@@ -1,4 +1,4 @@
-"""Render a local arrangement of the original day-film theme on a 23.976 fps grid."""
+"""Render a local arrangement of the original Dayroll theme on a 23.976 fps grid."""
 
 import argparse
 from pathlib import Path
