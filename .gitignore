@@ -1,0 +1,17 @@
+# Track only the skill source, documentation, requirements and tests.
+# Keep camera media, rendered assets, local mix plans and editor projects out.
+*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/skills/
+!/skills/day-film/
+!/skills/day-film/SKILL.md
+!/skills/day-film/agents/
+!/skills/day-film/agents/openai.yaml
+!/skills/day-film/references/
+!/skills/day-film/references/*.md
+!/skills/day-film/scripts/
+!/skills/day-film/scripts/*.py
+!/tests/
+!/tests/test_*.py

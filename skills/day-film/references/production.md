@@ -1,0 +1,63 @@
+# Local production on the Mac
+
+Use the skill directory as `SK` and run commands from the current project workspace. Prefer absolute paths in plans. Keep replaceable analysis in `work/` and place stable media, the final film and project in the user's delivery location. The scripts depend on Python 3.10+, FFmpeg and ffprobe. Check tools and available disk first.
+
+## Collect the right clips
+
+```sh
+mkdir -p work
+python3 "$SK/scripts/footage.py" "$SOURCE" --tz "$ZONE" --start "$START" --end "$END" > work/inventory.json
+```
+
+Pass multiple paths as separate arguments. Use ISO timestamps and an IANA zone. For one day use local midnight to the next midnight. For a date range ending Sunday use Monday midnight as the exclusive end. For a selected folder with no filter omit the window. The default zone is the Mac's local zone. Compare capture offsets with the requested location when travel crosses zones. Inspect `review`, unknown times and clock conflicts. File times alone can be misleading. Unsupported formats and library-only assets may need a local original export.
+
+For removable media repeat the inventory with `--copy-to "$LOCAL_ORIGINALS"` and redirect its JSON to a new work file. It copies full source files, verifies SHA-256, preserves associated sidecars and refuses conflicting targets. Only `selected` records copy. Use `copies[0].path` for editing and honor `use_seconds` including audio. Keep a source mapping if duplicate camera filenames need unique local names. Do not let previous exports, proxies or the copy directory become source candidates. Use clip handles inside the allowed window.
+
+For each local clip, sample across the whole recording, then inspect more densely around promising action. A 12-frame overview for a clip of duration D uses an FFmpeg filter like `fps=12/D,scale=320:-2,tile=4x3` with D replaced by the duration in seconds and `-frames:v 1`. Use a bounded local segment when only part of the clip is eligible. Review focus, flare, expressions, hand movement, and what happens just before and after.
+
+## Time the edit and score
+
+On a 24000/1001 timeline, a frame is 2002 audio samples at 48 kHz. Fourteen frames per beat gives 102.75 BPM. For softer or quicker variants try 15 or 13. Put beat zero five frames in. An edit on beat b lands at output frame `lead + b * fpb`. An overlay adds zero frames. Only count a gap for a separate card. A dissolve straddles the cut. A 30-bar cue is 1685 frames or 70.28 seconds with these defaults.
+
+```sh
+python3 "$SK/scripts/score.py" "$MUSIC" --bars 30 --fpb 14 --lead 5 --accents 10 18 24 32 44 52 86 106
+```
+
+Supply the actual arrangement length and zero-based bass accents, usually even beats. The helper renders a new stereo WAV using NumPy, SciPy and locally installed Logic Steinway and GarageBand Upright Jazz Bass instruments. It adapts the original theme to 4–56 bars. For different melodies, rests or durations, adapt a project-local copy of the score. If the local samples differ or are unavailable, use equivalent available instruments or user-provided music. Follow [sound editing](sound.md) for dialogue, traffic, score automation and the final cadence. Keep dialogue and ambience on separate 48 kHz stems. Use short audio overlaps and fades. An initial mix around −18 to −16 LUFS integrated with true peaks below −1 dBTP worked well for the reference. Check the actual mix.
+
+## Build the Drift project
+
+`scripts/drift_day.py` uses the installed Mac Drift app in its own headless session. It accepts an editorial plan in JSON. First assess [the preferred title wipe](title-wipe.md). This example shows the **fallback card** with 30 bars and eight shots. For a wipe, use the substitutions in that workflow. Replace its paths, timings, grade and sequence after reviewing the real material. The first shot includes the five-frame lead. Use an empty audio list only if intentional. Source audio defaults to muted.
+
+```json
+{
+  "title": "The Long Way Home",
+  "date": "October 3–4, 2026",
+  "after": 2,
+  "title_frames": 84,
+  "audio": [{"path": "music.wav", "volume": 0.79}, {"path": "ambience.wav", "volume": 0.82}],
+  "shots": [
+    {"path": "arrival.mov", "in": 1.001, "speed": 0.8, "frames": 145, "dissolve": 9},
+    {"path": "door.mov", "in": 2.002, "speed": 0.8, "frames": 112},
+    {"path": "light.mov", "in": 1.001, "speed": 0.8, "frames": 112, "dissolve": 10},
+    {"path": "wide.mov", "in": 0.0, "speed": 0.8, "frames": 168},
+    {"path": "detail.mov", "in": 3.003, "speed": 0.8, "frames": 112, "grade": {"exposure": -0.14}},
+    {"path": "play.mov", "in": 2.002, "speed": 0.8, "frames": 476, "dissolve": 8},
+    {"path": "return.mov", "in": 1.001, "speed": 0.8, "frames": 280, "dissolve": 9},
+    {"path": "smile.mov", "in": 0.0, "speed": 0.8, "frames": 196}
+  ]
+}
+```
+
+- `in` is source seconds, `frames` is output duration, `speed` defaults to 1. The included adapter accepts positive speeds up to 1. Snap in points to the source grid. Check source length against `in + frames * speed * 1001/24000` plus dissolve handles. For mixed or variable frame rates use Drift directly or create suitable local intermediates when needed. Match the total stem duration to the picture including the title. A stem can have an `at` time in seconds. A shot can specify `volume` when source audio is useful.
+- `after` counts shots before the card. `title_frames: 0` omits the card. A `wipe` also suppresses the card by default. Leave the generated transparent MOV alongside the project. For title-only, bespoke layout or other output formats use a project-local adjustment. Keep local media basenames unique.
+- A shot can have `"transform": {"rotation": 180}` or `"keys": {"scaleX": [[0,1],[60,1.03],[120,1.06]],"scaleY": [[0,1],[60,1.03],[120,1.06]]}`. Keys use shot-relative output frames. Sample an ease curve at intermediate points for a slow push. For stabilization, track static background features outside the subjects, fit robust similarity transforms, compensate only unwanted motion, and keyframe position, scale and roll. Check all corners in the final orientation. Drift's centre at 1080p is (960, 540).
+- Use `grade` per shot for exposure, gammaLuma, highlights, whites and shadow adjustments. If the local `user.rp_film_stocks` effect is installed, try `"stock": 0` for Kodak 250D or `7` for Portra 400 at strength 0.35–0.42. Without it, omit stock. Fine grain defaults to 0.084. Inspect actual footage before using a look.
+
+```sh
+python3 "$SK/scripts/drift_day.py" work/plan.json "$PROJECT" work/render.mp4
+```
+
+Use fresh filenames. The adapter saves a .drift file, renders a .raw.mp4 beside the requested MP4, checks for Drift's one-frame timing discrepancy, remuxes without re-encoding and validates timing. Keep the raw intermediate in work. Check the MP4 visually and aurally before promoting it. The adapter assumes the local 1080p Drift workflow. For other builds inspect `op("tools/list")` inside `with session() as op` from the module. Use installed capabilities or the editor UI if necessary.
+
+For QA, inspect the saved project via `op("load_project",path=absolute_path)`, `op("validate_project")` and `op("inspect",clips=True,detail=True)`. Check decoded output with `ffprobe`, `ffmpeg -v error -xerror -i work/render.mp4 -f null -` and `ffmpeg -i work/render.mp4 -vn -af ebur128=peak=true -f null -`. Sample the frames surrounding each cut and the midpoint of each action. Report only checks actually performed.
