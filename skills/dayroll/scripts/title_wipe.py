@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess as sp
 import tempfile
 
+from delivery import Format
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -61,7 +63,7 @@ def lettering(cfg):
     return image.resize((W, H), Image.Resampling.LANCZOS), divider
 
 
-def contours(wipe, bbox):
+def contours(wipe, bbox, fps=24):
     """Interpolate per-row leading edges. Never reveal erased letters on a backward step."""
     keys = np.asarray(wipe["keys"], float)
     rows = np.asarray(wipe["rows"], float)
@@ -102,7 +104,7 @@ def contours(wipe, bbox):
     coords = np.stack([np.interp(frames, keys[:, 0], c) for c in keys[:, 1:].T], axis=1)
     edges = np.maximum.accumulate(coords * sign, axis=0) * sign
     touched = np.flatnonzero(((edges - start) * sign >= -3).any(axis=1))
-    if touched[0] < 36:
+    if touched[0] < round(1.5 * fps):
         raise ValueError("Give the title more reading time before contact")
     print(
         f"Title bounds {bbox}, first contact near frame {touched[0]}, {len(edges)} layer frames"
@@ -122,7 +124,8 @@ def frames(cfg, limit):
     if bbox is None:
         raise ValueError("No visible lettering")
     wipe = cfg["wipe"]
-    sign, rows, edges = contours(wipe, bbox)
+    fps = float(Format.plan(cfg).rate)
+    sign, rows, edges = contours(wipe, bbox, fps)
     if len(edges) > limit:
         raise ValueError("Wipe exceeds available shot length or runs into a transition")
     cx, cy = wipe.get("center", [960, 561])
@@ -149,16 +152,18 @@ def frames(cfg, limit):
     out = np.zeros((H, W, 4), dtype="uint8")
     for n, edge in enumerate(edges):
         dx = sign * (xx - np.interp(yy, rows, edge).astype("float32"))
-        fades = np.where(yy >= divider, ease((n - 10) / 15), ease(n / 16)).astype(
-            "float32"
-        )
+        fades = np.where(
+            yy >= divider, ease((n * 24 / fps - 10) / 15), ease(n * 24 / fps / 16)
+        ).astype("float32")
         fg = alpha * np.clip((dx + 2) / 5, 0, 1) * fades
         # Let only the soft shading fade away at the far end of the crossing.
         bg = (
             shadow
             * ease((dx + 75) / 265)
             * (1 - fg)
-            * float(ease(n / 15) * ease((len(edges) - 1 - n) / 10))
+            * float(
+                ease(n * 24 / fps / 15) * ease((len(edges) - 1 - n) * 24 / fps / 10)
+            )
         )
         opacity = fg + bg
         rgba = out[y0:y1]
@@ -174,6 +179,7 @@ def frames(cfg, limit):
 
 def render(cfg, path):
     """Return the zero-based shot index, local start frame, and rendered frame count."""
+    fmt = Format.plan(cfg)
     wipe = cfg["wipe"]
     shot = wipe.get("shot", 1)
     offset = wipe.get("offset", 0)
@@ -210,16 +216,18 @@ def render(cfg, path):
             "-s",
             "1920x1080",
             "-r",
-            "24000/1001",
+            str(fmt.rate),
             "-i",
             "-",
             "-an",
+            "-vf",
+            f"scale={fmt.width}:{fmt.height}:flags=lanczos",
             "-c:v",
             "qtrle",
             "-pix_fmt",
             "argb",
             "-video_track_timescale",
-            "24000",
+            str(fmt.rate.numerator),
             str(movie),
         ]
         with sp.Popen(cmd, stdin=sp.PIPE) as p:

@@ -1,6 +1,7 @@
-"""Render a local arrangement of the original Dayroll theme on a 23.976 fps grid."""
+"""Render a local arrangement of the original Dayroll theme on the delivery frame grid."""
 
 import argparse
+from delivery import RATES
 from pathlib import Path
 import hashlib
 import numpy as np
@@ -11,9 +12,10 @@ from functools import lru_cache
 
 ap = argparse.ArgumentParser(description=__doc__)
 ap.add_argument("output", type=Path)
+ap.add_argument("--fps", choices=RATES, default="23.976")
 ap.add_argument("--bars", type=int, default=30, help="4/4 bars, including the cadence")
 ap.add_argument(
-    "--fpb", type=int, default=14, choices=range(12, 19), help="frames per beat"
+    "--fpb", type=int, default=None, choices=range(12, 24), help="frames per beat"
 )
 ap.add_argument("--lead", type=int, default=5, help="frames to the first bass note")
 ap.add_argument(
@@ -39,10 +41,11 @@ if h.hexdigest() != "8815a180e04d867911fd8009cd5d8313880f1fc8311986ade135d559ddd
     raise SystemExit("Different piano sample layout. Use another local instrument.")
 pf = np.memmap(p, dtype=">i2", mode="r", offset=4096).reshape(-1, 2)
 s = 48000
-fpb, lead = args.fpb, args.lead
-T = 1001 / 24000
+fps = RATES[args.fps]
+fpb, lead = args.fpb or round(fps * 60 / 103), args.lead
+T = 1 / float(fps)
 frames = lead + 4 * args.bars * fpb
-N = frames * 2002
+N = round(frames * s / fps)
 rng = np.random.default_rng(17)
 keys = np.zeros((N, 2))
 bow = keys.copy()

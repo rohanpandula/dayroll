@@ -1,14 +1,21 @@
-# Dayroll
+# Dayroll v2
 
 **Turn everyday footage into little films worth keeping.**
 
-Dayroll is a Codex skill for editing a day, a weekend or a few selected clips into a short film in Drift on macOS. It produces an editable Drift project and a 1080p MP4. The default sound is acoustic piano, upright bass and the voices and ambience from the day.
+Dayroll is a Codex skill for editing a day, a weekend or a few selected clips into a short film in Drift on macOS. Choose a treatment by name or describe the film you want. Both presets produce an editable Drift project and use the voices and ambience from the day.
+
+| Preset | Editorial direction | Default delivery |
+| --- | --- | --- |
+| Sunshine in December (default) | A playful short with piano, upright bass and a tracked title when a passing subject allows | 1080p H.264 at 23.976 fps |
+| Cinematic Keepsake | A chronological story with room for dialogue, an original score, a title over the opening scene and an optional photo ending | 4K HEVC at 30 fps plus a 1080p H.264 copy |
+
+The [v2 guide](skills/dayroll/references/finishing.md) includes plan examples for extending an approved film, replacing one asset, choosing a frame rate, positioning titles and comparing grades. Existing shot plans still default to Sunshine. All media processing runs locally unless you authorize a connected service.
 
 > Use $dayroll on Saturday’s clips from the SD card between 2 and 6 pm. Let the walk open the film. Keep the conversation by the water and give the last smile room to finish.
 
 ## How the edit takes shape
 
-The agent checks capture times, copies selected card originals to local storage, verifies the copies and reviews the footage. It looks for an opening, a change and a payoff. A small collection can end early. A longer day often fits in 60–75 seconds.
+The agent checks capture times, copies selected card originals to local storage, verifies the copies and reviews the footage. It looks for an opening, a change and a payoff. A small collection can end early. Sunshine often fits in 60–75 seconds. Keepsake follows the story for as long as it needs.
 
 Dayroll uses [OpenAI Video Understanding](skills/dayroll/references/production.md#review-picture-and-sound-together) when available and authorized. It reviews the footage before choosing takes and checks the finished export for awkward cuts, unfinished reactions and music that disappears under voices. The connector can upload the supplied file. For private footage, request video review explicitly or keep the review local using FFmpeg.
 
@@ -22,6 +29,8 @@ The **Production Toolbox** gives the agent choices. A person walking across open
 | A loud vehicle behind a voice | [Targeted noise reduction](skills/dayroll/references/sound.md) on the affected stem |
 | A face in uneven light | Selective grading, matched exposure and restrained grain |
 | A return to the opening scene | A visual bookend with the last chord ringing into the fade |
+
+Both styles use a waveform, RGB parade and vectorscope to compare shots. The editor can mark a face or fabric and compare it with the same region in a previous cut. These local charts guide editorial judgment. They cannot validate a display or choose a correct skin tone automatically.
 
 The agent reviews shots and makes editorial decisions. The Python helpers handle inventory, timing, compositing, audio processing and the Drift timeline. Some choices require measurements from the actual footage, including the moving title mask and engine frequencies.
 
@@ -55,6 +64,9 @@ Open a new Codex chat and invoke `$dayroll`. Make the virtual environment availa
 
 ## Try it
 
+- “Use $dayroll in Cinematic Keepsake style. Open on the landscape, leave the singing clear and end on my selected photo. Give me a 4K master and a sharing copy.”
+- “Extend this cut with the afternoon clips in capture order. Keep my opening, leave out the rejected take and preserve the ending.”
+- “Match this scene to its neighbours and show me the same frame before and after with scopes.”
 - “Use $dayroll on this folder. Make a warm 40-second film and keep the piano audible through the last shot.”
 - “Use $dayroll for Friday through Sunday in the local time zone. Group the story by place and use the actual dates.”
 - “Use $dayroll to revise the sound only. Keep the dialogue, soften the passing engine and preserve every frame.”
@@ -71,6 +83,10 @@ Work in a separate project directory. Keep originals, linked stems and the title
 | [score.py](skills/dayroll/scripts/score.py) | Piano and bass arrangement on a frame grid |
 | [sound.py](skills/dayroll/scripts/sound.py) | Time-varying filters and music level automation |
 | [title_wipe.py](skills/dayroll/scripts/title_wipe.py) | Transparent title layer from measured contours |
+| [editorial.py](skills/dayroll/scripts/editorial.py) | Preserve source order on extension and check exclusions including transition handles |
+| [photo.py](skills/dayroll/scripts/photo.py) | Compose a still background beside editable lettering |
+| [scopes.py](skills/dayroll/scripts/scopes.py) | Compare SDR Rec. 709 samples and export local charts |
+| [delivery.py](skills/dayroll/scripts/delivery.py) | Exact timing, master encoding, sharing copies and timestamp checks |
 | [drift_day.py](skills/dayroll/scripts/drift_day.py) | Assemble, save, render and check the project |
 
 ## Check the installation
@@ -83,6 +99,6 @@ From the repository root, run the tests and inspect the helper commands.
 .venv/bin/python skills/dayroll/scripts/drift_day.py --help
 ```
 
-The tests exercise date handling, copy conflicts, title direction, recovery of music levels and moving noise reduction. They generate signals in memory and require no footage, instrument library or running editor. A real export still needs the local applications and source clips.
+The tests cover dates, copies, extensions, exclusions, revision safety, timebases, packet timing, session cleanup, color measurements, title direction and sound automation. They generate signals in memory and require no footage, instrument library or running editor. A real export still needs the local applications and source clips.
 
 This repository contains only text. Its Git ignore rules allow skill source, documentation, dependencies and tests. Keep footage, photos, recordings, transcripts, instrument samples, editing projects and exports outside the repository.

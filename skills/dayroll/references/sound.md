@@ -54,3 +54,11 @@ ffmpeg -n -i "$APPROVED" -i "$MIX" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a
 ```
 
 Compare the video stream hashes using `ffmpeg -v error -i "$FILE" -map 0:v:0 -c copy -f hash -hash sha256 -` on both files. Check timing, loudness and peaks on the encoded output. Compare the original and revised sections at matched playback levels, including mono. Listen for missing syllables, pumping, metallic artifacts and a smooth return to music. Distinguish measured results from listening checks. If listening is unavailable, say so.
+
+## Longer films and live sound
+
+Map each approved music phrase, entrance and reaction to the picture before extending it. Preserve the opening and move later cues with the action. Add music in complete phrases. For the local piano and bass arrangement, set the same `--fps` as the edit and change the number of bars to develop the middle while retaining the cadence. Supply `--fpb` to override the nearest whole-frame beat to 103 BPM. Match final samples to the new runtime and check the last decay.
+
+For an original Keepsake score, plan gentle piano, a light string lift at the reveal and a quieter return at the ending. Use the approved continuation if available. Keep recognizable music confined to authorized supplied recordings. Edit the real singing and applause as recorded. Give live music space by fading the instrumental down or out before the first full line. Let a breath or applause bridge the return. Avoid a second rhythm under the singing. Use the gain automation above to bring back the score deliberately.
+
+For thin voices audition the camera channels before EQ. Compare at equal loudness. Remove only the rumble or harsh resonance you can hear and measure. Check the lower mids, consonants and stereo phase in mono. Keep laughter, breaths and short transients natural. Review head and tail syllables at every dialogue join.
